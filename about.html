@@ -864,76 +864,6 @@
         color: white;
     }
 
-    @media (max-width: 1100px) {
-        .nav-menu,
-        .nav-div {
-            display: none;
-        }
-
-        .burger {
-            display: flex;
-        }
-
-        .nav .pill {
-            display: none;
-        }
-
-        body.menu-open .nav-menu {
-            display: flex;
-            position: fixed;
-            top: calc(var(--frame) + 72px);
-            left: var(--frame);
-            right: var(--frame);
-            flex-direction: column;
-            align-items: stretch;
-            gap: 0;
-            background: #07080c;
-            border: 1px solid var(--line);
-            padding: 12px 26px;
-        }
-
-        body.menu-open .nav-link {
-            padding: 16px 0;
-            font-size: 21px;
-            width: 100%;
-            border-bottom: 1px solid var(--line);
-        }
-
-        body.menu-open .nav-link svg {
-            display: none;
-        }
-
-        .drop {
-            display: none;
-        }
-
-        .foot-top {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .foot-brand {
-            grid-column: 1 / -1;
-        }
-    }
-
-    @media (max-width: 820px) {
-        :root {
-            --frame: 8px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        * {
-            animation: none !important;
-            transition: none !important;
-        }
-
-        [data-reveal] {
-            opacity: 1;
-            transform: none;
-        }
-    }
-
     .a-hero {
       position: relative;
       min-height: 100vh;
@@ -1100,13 +1030,6 @@
       color: var(--muted);
       font-size: 15.5px;
       line-height: 1.72;
-    }
-
-    @media (max-width: 1000px) {
-      .a-top, .mission-grid, .record-grid, .priv-grid { grid-template-columns: 1fr; }
-      .a-photo { justify-self: start; max-height: none; }
-      .a-stats-bar { grid-template-columns: 1fr 1fr; }
-      .a-building { grid-column: 1 / -1; max-height: 220px; }
     }
   </style>
 </head>
