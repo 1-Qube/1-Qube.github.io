@@ -1640,9 +1640,6 @@
           </a>
         </div>
       </div>
-      <div class="pfloat" id="pfloat">
-        <img alt="">
-      </div>
     </section>
 
     <section class="section" style="padding-top:32px">
@@ -1845,69 +1842,73 @@
   </div>
 
   <script>
-    const $ = (s, c = document) => c.querySelector(s);
-    const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-    const pad = (n, l = 2) => String(n).padStart(l, '0');
-
-    const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    $$('.nav-link').forEach(a => {
-      if (a.dataset.page === page) a.classList.add('active');
+    // Highlight current page link in navbar
+    const currentPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    document.querySelectorAll('.nav-link').forEach(link => {
+      if (link.dataset.page === currentPage) link.classList.add('active');
     });
 
-    const nav = $('.nav');
-    const navState = () => nav.classList.toggle('scrolled', scrollY > 30);
-    navState();
-    addEventListener('scroll', navState, { passive: true });
+    // Add background to navbar on scroll
+    const nav = document.querySelector('.nav');
+    const updateNav = () => nav.classList.toggle('scrolled', window.scrollY > 30);
+    updateNav();
+    window.addEventListener('scroll', updateNav, { passive: true });
 
-    $('.burger').addEventListener('click', () => document.body.classList.toggle('menu-open'));
-    $$('.nav-menu a').forEach(a => {
-      a.addEventListener('click', () => document.body.classList.remove('menu-open'));
+    // Mobile menu toggle
+    document.querySelector('.burger').addEventListener('click', () => {
+      document.body.classList.toggle('menu-open');
+    });
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+      link.addEventListener('click', () => document.body.classList.remove('menu-open'));
     });
 
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('in');
-        io.unobserve(e.target);
-      }
-    }), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
-    $$('[data-reveal]').forEach(el => io.observe(el));
+    // Fade in elements as they scroll into view
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('[data-reveal]').forEach(el => revealObserver.observe(el));
 
-    const cio = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      const el = e.target;
-      const end = +el.dataset.countup;
-      const suf = el.dataset.suffix || '';
-      const t0 = performance.now();
-      const dur = 1400;
-      const step = t => {
-        const p = Math.min(1, (t - t0) / dur);
-        el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + suf;
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-      cio.unobserve(el);
-    }), { threshold: .5 });
-    $$('[data-countup]').forEach(el => cio.observe(el));
-
-    const closeAll = () => document.body.classList.remove('drawer-open', 'search-open', 'menu-open', 'modal-open');
-    $$('[data-contact]').forEach(b => b.addEventListener('click', e => {
-      e.preventDefault();
-      document.body.classList.add('drawer-open');
-    }));
-    $$('[data-close]').forEach(b => b.addEventListener('click', closeAll));
-    addEventListener('keydown', e => {
+    // Close all overlays (drawer, search, menu, video modal)
+    const demoVideo = document.getElementById('demoVideo');
+    function closeAll() {
+      document.body.classList.remove('drawer-open', 'search-open', 'menu-open', 'modal-open');
+      demoVideo.pause();
+    }
+    document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', closeAll));
+    window.addEventListener('keydown', e => {
       if (e.key === 'Escape') closeAll();
     });
 
-    $('#contactForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const f = new FormData(e.target);
-      const name = String(f.get('name')).replace(/[<>&]/g, '');
-      $('#sentBox').innerHTML = `Thank you, ${name}.<br><br>Your inquiry regarding <strong>${f.get('track')}</strong> has been received. A member of our team will respond directly.`;
-      $('.drawer').classList.add('done');
+    // Contact drawer & form
+    document.querySelectorAll('[data-contact]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        document.body.classList.add('drawer-open');
+      });
     });
 
-    const index = [
+    document.getElementById('contactForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(e.target);
+      const name = String(data.get('name')).replace(/[<>&]/g, '');
+      document.getElementById('sentBox').innerHTML =
+        `Thank you, ${name}.<br><br>Your inquiry regarding <strong>${data.get('track')}</strong> has been received.`;
+      document.querySelector('.drawer').classList.add('done');
+    });
+
+    // Demo video modal
+    document.getElementById('demoBtn').addEventListener('click', () => {
+      document.body.classList.add('modal-open');
+      demoVideo.play().catch(() => {});
+    });
+
+    // Site search
+    const searchItems = [
       ['Foundry', 'products.html#foundry', 'Products'],
       ['Gotham', 'products.html#gotham', 'Products'],
       ['Apollo', 'products.html#apollo', 'Products'],
@@ -1922,76 +1923,31 @@
       ['Blog & Essays', 'resources.html#latest', 'Resources'],
       ['Careers', 'resources.html#careers', 'Resources']
     ];
-    const sIn = $('#searchInput');
-    const sRes = $('#searchRes');
-    const renderSearch = q => {
-      q = q.trim().toLowerCase();
-      sRes.innerHTML = index
-        .filter(r => !q || (r[0] + ' ' + r[2]).toLowerCase().includes(q))
-        .slice(0, 8)
-        .map(r => `<a href="${r[1]}">${r[0]}<span>${r[2]}</span></a>`)
-        .join('') || '<p class="lede" style="padding:20px 0">No results found.</p>';
-      $$('a', sRes).forEach(a => a.addEventListener('click', closeAll));
-    };
-    $$('[data-search]').forEach(b => b.addEventListener('click', e => {
-      e.preventDefault();
-      document.body.classList.add('search-open');
-      renderSearch('');
-      setTimeout(() => sIn.focus(), 60);
-    }));
-    sIn.addEventListener('input', () => renderSearch(sIn.value));
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchRes');
 
-    const phases = $$('#phases span');
-    const ind = $('#phases .ph-ind');
-    let pi = 0;
-    const setPhase = i => {
-      pi = i;
-      phases.forEach((s, k) => s.classList.toggle('on', k === i));
-      ind.style.top = (phases[i].offsetTop + phases[i].offsetHeight / 2 - 3) + 'px';
-    };
-    phases.forEach((s, k) => s.addEventListener('click', () => setPhase(k)));
-    setPhase(0);
-    setInterval(() => setPhase((pi + 1) % phases.length), 2400);
+    function renderSearch(query) {
+      const q = query.trim().toLowerCase();
+      const matches = searchItems
+        .filter(([title, , section]) => !q || `${title} ${section}`.toLowerCase().includes(q))
+        .slice(0, 8);
 
-    const demoVid = $('#demoVideo');
-    $('#demoBtn').addEventListener('click', () => {
-      document.body.classList.add('modal-open');
-      demoVid.play().catch(() => {});
-    });
-    $$('[data-close]').forEach(b => b.addEventListener('click', () => demoVid.pause()));
-    addEventListener('keydown', e => {
-      if (e.key === 'Escape') demoVid.pause();
-    });
+      searchResults.innerHTML = matches.length
+        ? matches.map(([title, url, section]) => `<a href="${url}">${title}<span>${section}</span></a>`).join('')
+        : '<p class="lede" style="padding:20px 0">No results found.</p>';
 
-    const pf = $('#pfloat');
-    const pfi = $('img', pf);
-    let fx = 0, fy = 0, cx = 0, cy = 0;
-    $$('.prow').forEach(r => {
-      r.addEventListener('mouseenter', () => {
-        pfi.src = r.dataset.img;
-        pf.classList.add('on');
+      searchResults.querySelectorAll('a').forEach(link => link.addEventListener('click', closeAll));
+    }
+
+    document.querySelectorAll('[data-search]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        document.body.classList.add('search-open');
+        renderSearch('');
+        setTimeout(() => searchInput.focus(), 60);
       });
-      r.addEventListener('mouseleave', () => pf.classList.remove('on'));
     });
-    addEventListener('mousemove', e => {
-      fx = e.clientX + 28;
-      fy = e.clientY - 155;
-    });
-    (function follow() {
-      cx += (fx - cx) * .12;
-      cy += (fy - cy) * .12;
-      pf.style.left = cx + 'px';
-      pf.style.top = cy + 'px';
-      requestAnimationFrame(follow);
-    })();
-
-    const steps = $$('#loop .lstep');
-    let li = 0;
-    setInterval(() => {
-      steps[li].classList.remove('on');
-      li = (li + 1) % steps.length;
-      steps[li].classList.add('on');
-    }, 2400);
+    searchInput.addEventListener('input', () => renderSearch(searchInput.value));
   </script>
 </body>
 </html>
