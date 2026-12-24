@@ -1395,9 +1395,107 @@
   </div>
 
 
-  <script src="app.js"></script>
   <script>
-    // Product carousel
+    // 1. Highlight the active navigation link based on the current page filename
+    const currentPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    document.querySelectorAll('.nav-link').forEach(link => {
+      if (link.dataset.page === currentPage) link.classList.add('active');
+    });
+
+    // 2. Add a solid background to the navbar after scrolling down 30px
+    const nav = document.querySelector('.nav');
+    const updateNav = () => nav.classList.toggle('scrolled', window.scrollY > 30);
+    updateNav();
+    window.addEventListener('scroll', updateNav, { passive: true });
+
+    // 3. Toggle the mobile navigation menu on burger click or link click
+    document.querySelector('.burger').addEventListener('click', () => {
+      document.body.classList.toggle('menu-open');
+    });
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+      link.addEventListener('click', () => document.body.classList.remove('menu-open'));
+    });
+
+    // 4. Fade in elements with [data-reveal] as they scroll into the viewport
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target); // Only animate once
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('[data-reveal]').forEach(el => revealObserver.observe(el));
+
+    // 5. Close all open overlays (contact drawer, search, mobile menu)
+    function closeAll() {
+      document.body.classList.remove('drawer-open', 'search-open', 'menu-open', 'modal-open');
+    }
+    document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', closeAll));
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeAll();
+    });
+
+    // 6. Open the contact drawer and handle form submission
+    document.querySelectorAll('[data-contact]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        document.body.classList.add('drawer-open');
+      });
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(e.target);
+      const name = String(data.get('name')).replace(/[<>&]/g, ''); // Basic XSS sanitization
+      document.getElementById('sentBox').innerHTML =
+        `Thank you, ${name}.<br><br>Your inquiry regarding <strong>${data.get('track')}</strong> has been received.`;
+      document.querySelector('.drawer').classList.add('done');
+    });
+
+    // 7. Site-wide search overlay and live result filtering
+    const searchItems = [
+      ['Foundry', 'products.html#foundry', 'Products'],
+      ['Gotham', 'products.html#gotham', 'Products'],
+      ['Apollo', 'products.html#apollo', 'Products'],
+      ['Artificial Intelligence Platform (AIP)', 'products.html#aip', 'Products'],
+      ['Defense & Intelligence', 'solutions.html#sectors', 'Solutions'],
+      ['Commercial Operations', 'solutions.html#sectors', 'Solutions'],
+      ['Public Sector', 'solutions.html#sectors', 'Solutions'],
+      ['Multi-Modal Sensing', 'solutions.html#vision', 'Solutions'],
+      ['Our Mission', 'about.html#mission', 'About'],
+      ['The Seeing Stone', 'about.html#record', 'About'],
+      ['Privacy & Civil Liberties', 'about.html#privacy', 'About'],
+      ['Blog & Essays', 'resources.html#latest', 'Resources'],
+      ['Careers', 'resources.html#careers', 'Resources']
+    ];
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchRes');
+
+    function renderSearch(query) {
+      const q = query.trim().toLowerCase();
+      const matches = searchItems
+        .filter(([title, , section]) => !q || `${title} ${section}`.toLowerCase().includes(q))
+        .slice(0, 8);
+
+      searchResults.innerHTML = matches.length
+        ? matches.map(([title, url, section]) => `<a href="${url}">${title}<span>${section}</span></a>`).join('')
+        : '<p class="lede" style="padding:20px 0">No results found.</p>';
+
+      searchResults.querySelectorAll('a').forEach(link => link.addEventListener('click', closeAll));
+    }
+
+    document.querySelectorAll('[data-search]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        document.body.classList.add('search-open');
+        renderSearch('');
+        setTimeout(() => searchInput.focus(), 60);
+      });
+    });
+    searchInput.addEventListener('input', () => renderSearch(searchInput.value));
+
+    // 8. Product showcase carousel (tabs, thumbnails, prev/next buttons, and URL hash)
     const products = [
       { num: '01', title: 'Foundry', desc: 'Integrate, model, and activate your data at scale.', img: 'assets/statue.jpg', alt: 'Classical marble bust representing Foundry', href: '#ontology' },
       { num: '02', title: 'Gotham', desc: 'Fuse signals, imagery, and intelligence into one operating picture.', img: 'assets/gotham-city.jpg', alt: 'Aerial night view of a metropolis', href: '#ontology' },
@@ -1415,7 +1513,7 @@
     const thumbBtns = document.querySelectorAll('#pThumbs .p-thumb');
 
     function showProduct(index) {
-      current = (index + products.length) % products.length;
+      current = (index + products.length) % products.length; // Wrap around at ends
       const p = products[current];
       pImg.src = p.img;
       pImg.alt = p.alt;
@@ -1432,10 +1530,11 @@
     document.getElementById('pPrev').addEventListener('click', () => showProduct(current - 1));
     document.getElementById('pNext').addEventListener('click', () => showProduct(current + 1));
 
+    // Jump directly to a product if linked via #foundry, #gotham, #apollo, or #aip
     const hashMap = { '#foundry': 0, '#gotham': 1, '#apollo': 2, '#aip': 3 };
     if (hashMap[location.hash] !== undefined) showProduct(hashMap[location.hash]);
 
-    // Architecture tabs
+    // 9. Ontology architecture layer tabs
     const layers = {
       semantic: {
         title: 'Semantic Layer',
