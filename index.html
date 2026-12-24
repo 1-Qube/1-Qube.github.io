@@ -864,76 +864,6 @@
         color: white;
     }
 
-    @media (max-width: 1100px) {
-        .nav-menu,
-        .nav-div {
-            display: none;
-        }
-
-        .burger {
-            display: flex;
-        }
-
-        .nav .pill {
-            display: none;
-        }
-
-        body.menu-open .nav-menu {
-            display: flex;
-            position: fixed;
-            top: calc(var(--frame) + 72px);
-            left: var(--frame);
-            right: var(--frame);
-            flex-direction: column;
-            align-items: stretch;
-            gap: 0;
-            background: #07080c;
-            border: 1px solid var(--line);
-            padding: 12px 26px;
-        }
-
-        body.menu-open .nav-link {
-            padding: 16px 0;
-            font-size: 21px;
-            width: 100%;
-            border-bottom: 1px solid var(--line);
-        }
-
-        body.menu-open .nav-link svg {
-            display: none;
-        }
-
-        .drop {
-            display: none;
-        }
-
-        .foot-top {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .foot-brand {
-            grid-column: 1 / -1;
-        }
-    }
-
-    @media (max-width: 820px) {
-        :root {
-            --frame: 8px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        * {
-            animation: none !important;
-            transition: none !important;
-        }
-
-        [data-reveal] {
-            opacity: 1;
-            transform: none;
-        }
-    }
-
     .hero {
       position: relative;
       height: 100vh;
@@ -1132,9 +1062,6 @@
       width: 9px;
       height: 13px;
       animation: bob 2.2s var(--ease) infinite;
-    }
-    @keyframes bob {
-      50% { transform: translateY(4px); }
     }
 
     .ex-grid {
@@ -1635,7 +1562,7 @@
             <span class="pdesc">Large language models bound to private data and strict permissions.</span>
             <span class="ptag label">AI Platform</span>
             <svg class="arr" viewBox="0 0 16 16">
-              <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+              <path d="MThis conversation is in a different workspace.2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.2"/>
             </svg>
           </a>
         </div>
