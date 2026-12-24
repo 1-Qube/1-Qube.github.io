@@ -864,76 +864,6 @@
         color: white;
     }
 
-    @media (max-width: 1100px) {
-        .nav-menu,
-        .nav-div {
-            display: none;
-        }
-
-        .burger {
-            display: flex;
-        }
-
-        .nav .pill {
-            display: none;
-        }
-
-        body.menu-open .nav-menu {
-            display: flex;
-            position: fixed;
-            top: calc(var(--frame) + 72px);
-            left: var(--frame);
-            right: var(--frame);
-            flex-direction: column;
-            align-items: stretch;
-            gap: 0;
-            background: #07080c;
-            border: 1px solid var(--line);
-            padding: 12px 26px;
-        }
-
-        body.menu-open .nav-link {
-            padding: 16px 0;
-            font-size: 21px;
-            width: 100%;
-            border-bottom: 1px solid var(--line);
-        }
-
-        body.menu-open .nav-link svg {
-            display: none;
-        }
-
-        .drop {
-            display: none;
-        }
-
-        .foot-top {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .foot-brand {
-            grid-column: 1 / -1;
-        }
-    }
-
-    @media (max-width: 820px) {
-        :root {
-            --frame: 8px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        * {
-            animation: none !important;
-            transition: none !important;
-        }
-
-        [data-reveal] {
-            opacity: 1;
-            transform: none;
-        }
-    }
-
     .p-hero {
       position: relative;
       min-height: 100vh;
@@ -1189,17 +1119,6 @@
       gap: 12px;
       color: var(--muted);
       font-size: 14.5px;
-    }
-
-    @media (max-width: 1100px) {
-      .p-grid, .arch-grid { grid-template-columns: 1fr; gap: 32px; }
-      .p-stage { max-width: 440px; max-height: none; }
-    }
-    @media (max-width: 820px) {
-      .p-hero { padding-top: 104px; }
-      .p-bottom { flex-direction: column; align-items: stretch; }
-      .p-thumbs { grid-template-columns: repeat(2, 1fr); }
-      .p-arrows { justify-content: flex-end; }
     }
   </style>
 </head>
